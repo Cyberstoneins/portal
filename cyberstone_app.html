@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberStone — Insurance Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f3;--surface:#ffffff;--surface2:#f0efe9;--border:#e4e2da;--border2:#d0cec4;
+  --text:#1a1917;--text2:#6b6960;--text3:#9e9c94;
+  --blue:#1d4ed8;--blue-bg:#eff6ff;--blue-text:#1e40af;
+  --green:#15803d;--green-bg:#f0fdf4;--green-text:#166534;
+  --amber:#b45309;--amber-bg:#fffbeb;--amber-text:#92400e;
+  --red:#b91c1c;--red-bg:#fef2f2;--red-text:#991b1b;
+  --purple:#6d28d9;--purple-bg:#f5f3ff;--purple-text:#5b21b6;
+  --accent:#1a1917;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.app{display:grid;grid-template-columns:220px 1fr;height:100vh;overflow:hidden}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow-y:auto}
+.logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.logo-name{font-size:16px;font-weight:600;color:var(--text);letter-spacing:-.02em}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:1px;font-family:'DM Mono',monospace}
+.nav-section{padding:14px 10px 4px}
+.nav-label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;padding:0 8px;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all .15s;margin-bottom:2px}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent);color:#fff}
+.nav-badge{margin-left:auto;background:var(--red-bg);color:var(--red-text);font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px}
+.nav-item.active .nav-badge{background:rgba(255,255,255,.2);color:#fff}
+.sidebar-footer{margin-top:auto;padding:14px 10px;border-top:1px solid var(--border)}
+.user-chip{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.av-dark{background:var(--accent);color:#fff}
+.av-blue{background:var(--blue-bg);color:var(--blue-text)}
+.av-green{background:var(--green-bg);color:var(--green-text)}
+.av-purple{background:var(--purple-bg);color:var(--purple-text)}
+.av-amber{background:var(--amber-bg);color:var(--amber-text)}
+.user-name{font-size:13px;font-weight:500;color:var(--text)}
+.user-role{font-size:11px;color:var(--text3)}
+.main{height:100vh;overflow-y:auto;background:var(--bg)}
+.page{display:none;padding:32px 36px}
+.page.active{display:block}
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}
+.page-title{font-size:24px;font-weight:600;color:var(--text);letter-spacing:-.03em}
+.page-sub{font-size:13px;color:var(--text2);margin-top:3px}
+.btn{font-size:12px;font-weight:500;padding:7px 16px;border:1px solid var(--border2);border-radius:7px;background:var(--surface);color:var(--text2);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.btn:hover{border-color:var(--text);color:var(--text)}
+.btn-dark{background:var(--accent);color:#fff;border-color:var(--accent);font-size:12px;font-weight:500;padding:7px 16px;border-radius:7px;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid var(--accent)}
+.btn-dark:hover{opacity:.85}
+.btn-row{display:flex;gap:8px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.metric-label{font-size:11px;font-weight:500;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.metric-value{font-size:28px;font-weight:600;color:var(--text);letter-spacing:-.03em;line-height:1}
+.metric-sub{font-size:12px;color:var(--text3);margin-top:5px}
+.metric-sub.up{color:var(--green)}
+.metric-sub.down{color:var(--red)}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.card-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
+.card-title{font-size:13px;font-weight:600;color:var(--text)}
+.card-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 9px;border-radius:5px;white-space:nowrap}
+.b-green{background:var(--green-bg);color:var(--green-text)}
+.b-amber{background:var(--amber-bg);color:var(--amber-text)}
+.b-blue{background:var(--blue-bg);color:var(--blue-text)}
+.b-red{background:var(--red-bg);color:var(--red-text)}
+.b-gray{background:var(--surface2);color:var(--text2)}
+.b-purple{background:var(--purple-bg);color:var(--purple-text)}
+.pipeline-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.pipeline-header{padding:14px 18px;border-bottom:1px solid var(--border)}
+.pipeline-title{font-size:14px;font-weight:600;color:var(--text)}
+.pipeline-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.stages{display:flex;margin:12px 18px;border-radius:7px;overflow:hidden;border:1px solid var(--border)}
+.stage-pill{flex:1;padding:5px 2px;font-size:10px;font-weight:500;text-align:center;background:var(--surface2);color:var(--text3);border-right:1px solid var(--border)}
+.stage-pill:last-child{border-right:none}
+.stage-pill.on{background:var(--blue-bg);color:var(--blue-text)}
+.stage-pill.done{background:var(--green-bg);color:var(--green-text)}
+.row{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.row:last-child{border-bottom:none}
+.row:hover{background:var(--surface2)}
+.row-name{font-size:13px;font-weight:500;color:var(--text);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sub{font-size:11px;color:var(--text3)}
+.row-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.row-amount{font-size:12px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace}
+.view-more{display:block;padding:10px 18px;font-size:12px;color:var(--blue-text);cursor:pointer;border-top:1px solid var(--border);font-weight:500}
+.view-more:hover{background:var(--blue-bg)}
+.task-row{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.task-row:last-child{border-bottom:none}
+.task-row:hover{background:var(--surface2)}
+.check-box{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.check-box:hover{border-color:var(--green)}
+.check-box.checked{background:var(--green-bg);border-color:var(--green)}
+.check-inner{width:9px;height:9px;background:var(--green);border-radius:2px;display:none}
+.check-box.checked .check-inner{display:block}
+.task-name{font-size:13px;font-weight:500;color:var(--text);flex:1}
+.task-name.done{color:var(--text3);text-decoration:line-through}
+.task-link{font-size:11px;color:var(--text3)}
+.alert-row{display:flex;align-items:flex-start;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border)}
+.alert-row:last-child{border-bottom:none}
+.alert-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.dot-r{background:var(--red)}
+.dot-a{background:var(--amber)}
+.dot-g{background:var(--green)}
+.alert-text{font-size:13px;font-weight:500;color:var(--text)}
+.alert-sub{font-size:11px;color:var(--text3)}
+.meeting-row{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border)}
+.meeting-row:last-child{border-bottom:none}
+.days-pill{font-size:11px;font-weight:600;padding:2px 9px;border-radius:10px}
+.days-r{background:var(--red-bg);color:var(--red-text)}
+.days-a{background:var(--amber-bg);color:var(--amber-text)}
+.days-g{background:var(--surface2);color:var(--text2)}
+.filter-row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.f-btn{font-size:12px;font-weight:500;padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.f-btn:hover{border-color:var(--text);color:var(--text)}
+.f-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.search-input{font-size:13px;padding:7px 14px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;width:220px}
+.search-input:focus{outline:none;border-color:var(--text)}
+.type-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.type-header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.type-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.type-title{font-size:13px;font-weight:600;color:var(--text);flex:1}
+.t-col-hdr{display:grid;gap:10px;padding:7px 18px;font-size:11px;font-weight:500;color:var(--text3);border-bottom:1px solid var(--border);background:var(--surface)}
+.t-row{display:grid;gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;transition:background .1s}
+.t-row:last-child{border-bottom:none}
+.t-row:hover{background:var(--surface2)}
+.t-name{font-weight:500;color:var(--text)}
+.t-sub{font-size:11px;color:var(--text3)}
+.due-r{color:var(--red);font-weight:600}
+.due-a{color:var(--amber);font-weight:600}
+.due-n{color:var(--text2)}
+.acct-list{display:flex;flex-direction:column;gap:10px}
+.acct-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;transition:all .15s}
+.acct-card:hover{border-color:var(--border2)}
+.acct-card.sel{border-color:var(--accent);border-width:2px}
+.acct-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+.acct-meta{font-size:12px;color:var(--text3);margin-bottom:10px}
+.detail-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.detail-hdr{padding:20px 22px;border-bottom:1px solid var(--border)}
+.detail-name{font-size:20px;font-weight:600;color:var(--text);letter-spacing:-.02em}
+.detail-meta{font-size:12px;color:var(--text3);margin-top:4px}
+.tab-bar{display:flex;border-bottom:1px solid var(--border)}
+.tab{padding:11px 18px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);border-bottom-color:var(--accent)}
+.detail-body{padding:20px 22px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.field-label{font-size:11px;color:var(--text3);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+.field-value{font-size:14px;font-weight:500;color:var(--text)}
+.section-sep{border:none;border-top:1px solid var(--border);margin:18px 0}
+.contact-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}
+.contact-row:last-child{border-bottom:none}
+.stage-bar{display:flex;margin-bottom:24px;border-radius:9px;overflow:hidden;border:1px solid var(--border)}
+.stage-step{flex:1;padding:10px 4px;font-size:11px;font-weight:500;text-align:center;background:var(--surface2);color:var(--text3);border-right:1px solid var(--border)}
+.stage-step:last-child{border-right:none}
+.stage-step.done{background:var(--green-bg);color:var(--green-text)}
+.stage-step.cur{background:var(--blue-bg);color:var(--blue-text)}
+.policy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.doc-row{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--border)}
+.doc-row:last-child{border-bottom:none}
+.report-row{display:grid;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.report-row:last-child{border-bottom:none}
+.report-row.hdr{font-size:11px;font-weight:500;color:var(--text3);padding-bottom:8px}
+.bar-wrap{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:5px}
+.bar{height:100%;border-radius:3px;background:var(--blue-text)}
+.state-row{display:grid;grid-template-columns:120px 1fr 60px 70px 100px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.state-row:last-child{border-bottom:none}
+.state-row.hdr{font-size:11px;font-weight:500;color:var(--text3);padding-bottom:8px}
+.saved-report{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:14px 16px;cursor:pointer;margin-bottom:10px;transition:all .15s}
+.saved-report:hover{border-color:var(--border2);background:var(--surface2)}
+.saved-report-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.saved-report-desc{font-size:12px;color:var(--text3)}
+.lead-board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.lead-col{background:var(--surface2);border-radius:12px;padding:12px;min-height:400px}
+.lead-col-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.lead-col-title{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.lead-col-count{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--surface);color:var(--text2);border:1px solid var(--border)}
+.lead-card{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:all .15s}
+.lead-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.lead-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.lead-co{font-size:12px;color:var(--text3);margin-bottom:8px}
+.lead-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-name">CyberStone</div>
+    <div class="logo-sub">Insurance Platform</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)">◈ &nbsp;Dashboard <span class="nav-badge">7</span></div>
+    <div class="nav-item" onclick="showPage('leads',this)">◎ &nbsp;Leads</div>
+    <div class="nav-item" onclick="showPage('accounts',this)">◻ &nbsp;Accounts</div>
+    <div class="nav-item" onclick="showPage('submissions',this)">◈ &nbsp;Submissions</div>
+    <div class="nav-item" onclick="showPage('tasks',this)">◷ &nbsp;Tasks <span class="nav-badge">8</span></div>
+    <div class="nav-item" onclick="showPage('reports',this)">◫ &nbsp;Reports</div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="avatar av-dark">MG</div>
+      <div><div class="user-name">Miri Ginsberg</div><div class="user-role">Co-founder</div></div>
+    </div>
+  </div>
+</div>
+<div class="main">
+
+<div class="page active" id="page-dashboard">
+<div class="page-header">
+  <div><div class="page-title">Good morning, Miri</div><div class="page-sub">Thursday, April 23 — 7 items need your attention</div></div>
+  <div class="btn-row"><button class="btn">View overdue</button><button class="btn-dark" onclick="showPage('submissions',document.querySelectorAll('.nav-item')[3])">+ New submission</button></div>
+</div>
+<div class="metrics">
+  <div class="metric-card"><div class="metric-label">Premium bound</div><div class="metric-value">$142k</div><div class="metric-sub up">April YTD</div></div>
+  <div class="metric-card"><div class="metric-label">Commission YTD</div><div class="metric-value">$38k</div><div class="metric-sub">internal only</div></div>
+  <div class="metric-card"><div class="metric-label">Open tasks</div><div class="metric-value">43</div><div class="metric-sub down">8 overdue</div></div>
+  <div class="metric-card"><div class="metric-label">Open leads</div><div class="metric-value">34</div><div class="metric-sub">8 uncontacted</div></div>
+</div>
+<div class="three-col">
+  <div class="pipeline-box">
+    <div class="pipeline-header"><div class="pipeline-title">Submissions</div><div class="pipeline-meta">6 active · $41k premium</div></div>
+    <div class="stages"><div class="stage-pill on">Received</div><div class="stage-pill">Quoting</div><div class="stage-pill">Declined</div></div>
+    <div class="row"><div style="flex:1;min-width:0"><div class="row-name">Hilaire Holdings LLC</div><div class="row-sub">P&G Brokerage</div></div><div class="row-right"><div class="row-amount">$867</div><span class="badge b-gray">Received</span></div></div>
+    <div class="row"><div style="flex:1;min-width:0"><div class="row-name">Somerset Woods Nursing</div><div class="row-sub">P&G Brokerage</div></div><div class="row-right"><div class="row-amount">$9,658</div><span class="badge b-amber">Quoting</span></div></div>
+    <div class="row"><div style="flex:1;min-width:0"><div class="row-name">Bay Park Center</div><div class="row-sub">Bluestone</div></div><div class="row-right"><div class="row-amount">$4,200</div><span class="badge b-amber">Quoting</span></div></div>
+    <div class="view-more" onclick="showPage('submissions',document.querySelectorAll('.nav-item')[3])">View all 6 submissions →</div>
+  </div>
+  <div class="pipeline-box">
+    <div class="pipeline-header"><div class="pipeline-title">Proposals</div><div class="pipeline-meta">4 active · $29k premium</div></div>
+    <div class="stages"><div class="stage-pill on">Quote sent</div><div class="stage-pill">Negotiating</div><div class="stage-pill">Binding</div></div>
+    <div class="row"><div style="flex:1;min-width:0"><div class="row-name">Alpine Opco LLC</div><div class="row-sub">Bluestone · Bryna Kurman</div></div><div class="row-right"><div class="row-amount">$1,800</div><span class="badge b-blue">Quote sent</span></div></div>
+    <div class="row"><div style="flex:1;min-width:0"><div class="row-name">Strive ABA Therapy</div><div class="row-sub">P&G Brokerage</div></div><div class="row-right"><div class="row-amount">$1,433</div><span class="badge b-blue">Quote sent</span></div></div>
+    <div class="row"><div style="flex:1;min-width:0"><div class="row-name">Oklahoma Recovery Ctr</div><div class="row-sub">P&G Brokerage</div></div><div class="row-right"><div class="row-amount">$3,200</div><span class="badge b-purple">Negotiating</span></div></div>
+    <div class="view-more">View all 4 proposals →</div>
+  </div>
+  <div class="pipeline-box">
+    <div class="pipeline-header"><div class="pipeline-title">Renewals</div><div class="pipeline-meta">11 in 60 days · $94k at risk</div></div>
+    <div class="stages"><div class="stage-pill on">Not started</div><div class="stage-pill">In progress</div><div class="stage-pill done">Renewed</div></div>
+    <div class="row"><div style="flex:1;min-width:0"><div class="row-name">Ahava HC LLC</div><div class="row-sub">P&G Brokerage · $521</div></div><div class="row-right"><span class="days-pill days-r">8 days</span><div style="font-size:11px;color:var(--text3)">May 1</div></div></div>
+    <div class="row"><div style="flex:1;min-width:0"><div class="row-name">Jaffrey Rehabilitation</div><div class="row-sub">P&G Brokerage · $1,800</div></div><div class="row-right"><span class="days-pill days-a">14 days</span><div style="font-size:11px;color:var(--text3)">May 7</div></div></div>
+    <div class="row"><div style="flex:1;min-width:0"><div class="row-name">Finance Holding Co</div><div class="row-sub">Bluestone · $1,809</div></div><div class="row-right"><span class="days-pill days-g">28 days</span><div style="font-size:11px;color:var(--text3)">May 21</div></div></div>
+    <div class="view-more">View all 11 renewals →</div>
+  </div>
+</div>
+<div class="two-col">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Today's tasks</div><button class="btn" onclick="showPage('tasks',document.querySelectorAll('.nav-item')[4])">All tasks</button></div>
+    <div class="task-row"><div class="check-box" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div class="task-name">Strive ABA Therapy — send policy</div><div class="task-link">Send policy · Chavy · overdue</div></div><span class="badge b-red">Overdue</span></div>
+    <div class="task-row"><div class="check-box" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div class="task-name">Go Forward Services — invoice</div><div class="task-link">Invoice · Miri · overdue</div></div><span class="badge b-red">Overdue</span></div>
+    <div class="task-row"><div class="check-box" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div class="task-name">Bay Park Center — signed application</div><div class="task-link">Document · Rose · due today</div></div><span class="badge b-amber">Today</span></div>
+    <div class="task-row"><div class="check-box" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div class="task-name">Somerset Woods — follow up quote</div><div class="task-link">Follow-up · Chavy · due today</div></div><span class="badge b-amber">Today</span></div>
+    <div class="task-row"><div class="check-box checked" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div class="task-name done">Dem Jets — receive signed docs</div><div class="task-link">Completed by Chavy · 9:14 AM</div></div><span class="badge b-green">Done</span></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Alerts</div></div>
+      <div class="alert-row"><div class="alert-dot dot-r"></div><div><div class="alert-text">3 tax filings overdue</div><div class="alert-sub">NY, FL, TX — file immediately</div></div></div>
+      <div class="alert-row"><div class="alert-dot dot-r"></div><div><div class="alert-text">Ahava HC renewal in 8 days</div><div class="alert-sub">Not started — contact broker</div></div></div>
+      <div class="alert-row"><div class="alert-dot dot-a"></div><div><div class="alert-text">5 invoices outstanding — $32k</div><div class="alert-sub">Uncollected</div></div></div>
+      <div class="alert-row"><div class="alert-dot dot-g"></div><div><div class="alert-text">New agent signup</div><div class="alert-sub">Reliable Brokerage Inc</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Upcoming meetings</div><button class="btn">+ Schedule</button></div>
+      <div class="meeting-row"><div class="avatar av-blue">SL</div><div style="flex:1"><div style="font-size:13px;font-weight:500">Shira Landau — intro call</div><div style="font-size:11px;color:var(--text3)">Apr 28 · 10:00 AM · Zoom · Miri</div></div><span class="badge b-gray">5 days</span></div>
+      <div class="meeting-row"><div class="avatar av-purple">GT</div><div style="flex:1"><div style="font-size:13px;font-weight:500">Gitty Taub — facility endorsement</div><div style="font-size:11px;color:var(--text3)">Apr 28 · 11:00 AM · Phone · Chavy</div></div><span class="badge b-gray">5 days</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="page" id="page-leads">
+<div class="page-header">
+  <div><div class="page-title">Leads</div><div class="page-sub">34 total · 8 uncontacted · 3 added this week</div></div>
+  <div class="btn-row"><button class="btn">Import</button><button class="btn-dark">+ Add lead</button></div>
+</div>
+<div class="metrics">
+  <div class="metric-card"><div class="metric-label">New this week</div><div class="metric-value">3</div><div class="metric-sub">2 from website</div></div>
+  <div class="metric-card"><div class="metric-label">Awaiting follow-up</div><div class="metric-value">11</div><div class="metric-sub down">5 overdue</div></div>
+  <div class="metric-card"><div class="metric-label">Meetings scheduled</div><div class="metric-value">4</div><div class="metric-sub">next 14 days</div></div>
+  <div class="metric-card"><div class="metric-label">Converted this month</div><div class="metric-value">2</div><div class="metric-sub up">→ active brokers</div></div>
+</div>
+<div class="filter-row">
+  <input class="search-input" placeholder="Search leads...">
+  <button class="f-btn on">All</button>
+  <button class="f-btn">Mine</button>
+  <button class="f-btn">Chavy's</button>
+  <button class="f-btn">Website signups</button>
+  <button class="f-btn">Overdue</button>
+</div>
+<div class="lead-board">
+  <div class="lead-col">
+    <div class="lead-col-hdr"><div class="lead-col-title">New</div><div class="lead-col-count">8</div></div>
+    <div class="lead-card"><div class="lead-name">Rachel Schwartz</div><div class="lead-co">Schwartz Insurance Group</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">via Website signup · Today</div><div class="lead-footer"><span class="badge b-blue">New</span><div class="avatar av-dark" style="width:24px;height:24px;font-size:10px">MG</div></div></div>
+    <div class="lead-card"><div class="lead-name">Dovid Stern</div><div class="lead-co">Stern Brokerage LLC</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">via LinkedIn · Apr 21</div><div class="lead-footer"><span class="badge b-blue">New</span><div class="avatar av-purple" style="width:24px;height:24px;font-size:10px">CB</div></div></div>
+    <div class="lead-card"><div class="lead-name">Miriam Gold</div><div class="lead-co">Gold & Associates</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">via Website signup · Apr 19</div><div class="lead-footer"><span class="badge b-blue">New</span><div class="avatar av-dark" style="width:24px;height:24px;font-size:10px">MG</div></div></div>
+  </div>
+  <div class="lead-col">
+    <div class="lead-col-hdr"><div class="lead-col-title">Contacted</div><div class="lead-col-count">12</div></div>
+    <div class="lead-card"><div class="lead-name">Chana Rosen</div><div class="lead-co">Rosen Risk Advisors</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">Call scheduled 4/25</div><div class="lead-footer"><span class="badge b-amber">Follow-up due</span><div class="avatar av-purple" style="width:24px;height:24px;font-size:10px">CB</div></div></div>
+    <div class="lead-card"><div class="lead-name">Yossi Feldman</div><div class="lead-co">Feldman Insurance</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">No response — 13 days</div><div class="lead-footer"><span class="badge b-red">Overdue</span><div class="avatar av-dark" style="width:24px;height:24px;font-size:10px">MG</div></div></div>
+    <div class="lead-card"><div class="lead-name">Rivky Weiss</div><div class="lead-co">Weiss & Co Brokers</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">Sent intro email · Apr 15</div><div class="lead-footer"><span class="badge b-amber">Follow-up due</span><div class="avatar av-green" style="width:24px;height:24px;font-size:10px">RM</div></div></div>
+  </div>
+  <div class="lead-col">
+    <div class="lead-col-hdr"><div class="lead-col-title">Qualified</div><div class="lead-col-count">9</div></div>
+    <div class="lead-card"><div class="lead-name">Shira Landau</div><div class="lead-co">Landau Insurance Group</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">Calendly Apr 28 · 10am</div><div class="lead-footer"><span class="badge b-purple">Meeting booked</span><div class="avatar av-dark" style="width:24px;height:24px;font-size:10px">MG</div></div></div>
+    <div class="lead-card"><div class="lead-name">Avi Katz</div><div class="lead-co">Katz & Partners</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">Calendly Apr 30 · 2pm</div><div class="lead-footer"><span class="badge b-purple">Meeting booked</span><div class="avatar av-purple" style="width:24px;height:24px;font-size:10px">CB</div></div></div>
+    <div class="lead-card"><div class="lead-name">Miriam Gross</div><div class="lead-co">Gross Brokerage Inc</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">Met — follow up sent</div><div class="lead-footer"><span class="badge b-green">Ready to submit</span><div class="avatar av-dark" style="width:24px;height:24px;font-size:10px">MG</div></div></div>
+  </div>
+  <div class="lead-col">
+    <div class="lead-col-hdr"><div class="lead-col-title">Active broker</div><div class="lead-col-count">5</div></div>
+    <div class="lead-card"><div class="lead-name">Reliable Brokerage Inc</div><div class="lead-co">Converted Apr 9, 2026</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">1 open submission</div><div class="lead-footer"><span class="badge b-green">Active</span><div class="avatar av-green" style="width:24px;height:24px;font-size:10px">RM</div></div></div>
+    <div class="lead-card"><div class="lead-name">Evergreen P&C Agency</div><div class="lead-co">Converted Mar 22, 2026</div><div style="font-size:11px;color:var(--text3);margin-bottom:8px">2 bound policies</div><div class="lead-footer"><span class="badge b-green">Active</span><div class="avatar av-dark" style="width:24px;height:24px;font-size:10px">MG</div></div></div>
+  </div>
+</div>
+</div>
+
+<div class="page" id="page-accounts">
+<div class="page-header">
+  <div><div class="page-title">Accounts</div><div class="page-sub">52 total · 18 brokerages · 8 carriers · 26 clients</div></div>
+  <div class="btn-row"><button class="btn">+ Carrier</button><button class="btn">+ Brokerage</button><button class="btn-dark">+ Client</button></div>
+</div>
+<div class="metrics">
+  <div class="metric-card"><div class="metric-label">Active brokerages</div><div class="metric-value">18</div><div class="metric-sub up">3 added this month</div></div>
+  <div class="metric-card"><div class="metric-label">Total policies</div><div class="metric-value">74</div></div>
+  <div class="metric-card"><div class="metric-label">Renewals in 60 days</div><div class="metric-value">11</div><div class="metric-sub down">$94k at risk</div></div>
+  <div class="metric-card"><div class="metric-label">Open changes</div><div class="metric-value">6</div><div class="metric-sub">endorsements pending</div></div>
+</div>
+<div class="filter-row">
+  <input class="search-input" placeholder="Search accounts...">
+  <button class="f-btn on">All</button><button class="f-btn">Brokerages</button><button class="f-btn">Carriers</button><button class="f-btn">Clients</button>
+</div>
+<div style="display:grid;grid-template-columns:300px 1fr;gap:16px">
+  <div class="acct-list">
+    <div class="acct-card sel" onclick="selAcct(this,'P&G Brokerage Inc','Brokerage · New York · (718) 854-xxxx','18 active policies')"><div class="acct-name">P&G Brokerage Inc</div><div class="acct-meta">Brokerage · NY · 19 contacts</div><div style="display:flex;justify-content:space-between;align-items:center"><span class="badge b-blue">12 policies</span><span style="font-size:11px;color:var(--text3)">Today</span></div></div>
+    <div class="acct-card" onclick="selAcct(this,'Bluestone Brokerage LLC','Brokerage · New York · 4 contacts','5 active policies')"><div class="acct-name">Bluestone Brokerage LLC</div><div class="acct-meta">Brokerage · NY · 4 contacts</div><div style="display:flex;justify-content:space-between;align-items:center"><span class="badge b-blue">5 policies</span><span style="font-size:11px;color:var(--text3)">Apr 20</span></div></div>
+    <div class="acct-card" onclick="selAcct(this,'Evergreen P&C Agency','Brokerage · New Jersey · 2 contacts','3 active policies')"><div class="acct-name">Evergreen P&C Agency</div><div class="acct-meta">Brokerage · NJ · 2 contacts</div><div style="display:flex;justify-content:space-between;align-items:center"><span class="badge b-blue">3 policies</span><span style="font-size:11px;color:var(--text3)">Apr 18</span></div></div>
+    <div class="acct-card" onclick="selAcct(this,'Reliable Brokerage Inc','Brokerage · New York · 1 contact','1 active policy')"><div class="acct-name">Reliable Brokerage Inc</div><div class="acct-meta">Brokerage · NY · 1 contact</div><div style="display:flex;justify-content:space-between;align-items:center"><span class="badge b-amber">1 policy — new</span><span style="font-size:11px;color:var(--text3)">Apr 9</span></div></div>
+    <div class="acct-card" onclick="selAcct(this,'Great American Insurance Group','Carrier · Ohio','14 policies bound')"><div class="acct-name">Great American Insurance Group</div><div class="acct-meta">Carrier · OH</div><div style="display:flex;justify-content:space-between;align-items:center"><span class="badge b-gray">Carrier</span><span style="font-size:11px;color:var(--text3)">14 policies</span></div></div>
+  </div>
+  <div class="detail-panel">
+    <div class="detail-hdr">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div class="detail-name" id="acct-name">P&G Brokerage Inc</div><div class="detail-meta" id="acct-meta">Brokerage · New York · (718) 854-xxxx · pandginsurance.com</div></div>
+        <span class="badge b-blue" id="acct-badge">18 active policies</span>
+      </div>
+      <div class="btn-row" style="margin-top:12px"><button class="btn">+ Note</button><button class="btn">+ Document</button><button class="btn">+ Meeting</button><button class="btn-dark">+ Submission</button></div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab on" onclick="switchTab(this)">Overview</div>
+      <div class="tab" onclick="switchTab(this)">Contacts</div>
+      <div class="tab" onclick="switchTab(this)">Policies</div>
+      <div class="tab" onclick="switchTab(this)">Documents</div>
+      <div class="tab" onclick="switchTab(this)">Notes</div>
+    </div>
+    <div class="detail-body">
+      <div class="field-grid">
+        <div><div class="field-label">Account type</div><div class="field-value">Brokerage</div></div>
+        <div><div class="field-label">State</div><div class="field-value">New York</div></div>
+        <div><div class="field-label">Phone</div><div class="field-value">(718) 854-xxxx</div></div>
+        <div><div class="field-label">Primary contact</div><div class="field-value">Rochelle Fried</div></div>
+        <div><div class="field-label">Account owner</div><div class="field-value">Chavy Blumenberg</div></div>
+        <div><div class="field-label">Website</div><div class="field-value" style="color:var(--blue-text)">pandginsurance.com</div></div>
+      </div>
+      <hr class="section-sep">
+      <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px">Contacts (19)</div>
+      <div class="contact-row"><div class="avatar av-blue">RF</div><div style="flex:1"><div style="font-weight:500">Rochelle Fried</div><div style="font-size:12px;color:var(--text3)">rochelle@pandginsurance.com</div></div><span class="badge b-blue">Primary</span></div>
+      <div class="contact-row"><div class="avatar av-purple">EY</div><div style="flex:1"><div style="font-weight:500">Esther Yakubov</div><div style="font-size:12px;color:var(--text3)">esthery@pandginsurance.com</div></div><span class="badge b-gray">Agent</span></div>
+      <div class="contact-row"><div class="avatar av-amber">BB</div><div style="flex:1"><div style="font-weight:500">Bruchy Basch</div><div style="font-size:12px;color:var(--text3)">bruchyb@pandginsurance.com</div></div><span class="badge b-gray">Agent</span></div>
+      <div style="font-size:13px;color:var(--blue-text);margin-top:10px;cursor:pointer;font-weight:500">View all 19 contacts →</div>
+      <hr class="section-sep">
+      <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px">Recent policies</div>
+      <div class="contact-row"><div style="flex:1"><div style="font-weight:500">Dem Jets, Inc</div><div style="font-size:12px;color:var(--text3)">CYP F484806-00 · Great American · $20,522</div></div><span class="badge b-green">Invoiced</span></div>
+      <div class="contact-row"><div style="flex:1"><div style="font-weight:500">Somerset Woods Nursing</div><div style="font-size:12px;color:var(--text3)">Renews 6/7/2026 · $9,658 premium</div></div><span class="badge b-amber">Renewal due</span></div>
+      <div class="contact-row"><div style="flex:1"><div style="font-weight:500">Strive ABA Therapy LLC</div><div style="font-size:12px;color:var(--text3)">$1,433 · Bound 5/9/2026</div></div><span class="badge b-blue">Bound</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="page" id="page-submissions">
+<div class="page-header">
+  <div><div class="page-title">Submissions</div><div class="page-sub">24 active · 6 need action today</div></div>
+  <div class="btn-row"><button class="btn">Filter</button><button class="btn-dark">+ New submission</button></div>
+</div>
+<div class="metrics">
+  <div class="metric-card"><div class="metric-label">New submissions</div><div class="metric-value">6</div><div class="metric-sub">this month</div></div>
+  <div class="metric-card"><div class="metric-label">In quoting</div><div class="metric-value">5</div><div class="metric-sub">$38k premium</div></div>
+  <div class="metric-card"><div class="metric-label">Bound this month</div><div class="metric-value">$142k</div><div class="metric-sub up">14 policies</div></div>
+  <div class="metric-card"><div class="metric-label">Conversion rate</div><div class="metric-value">67%</div><div class="metric-sub up">+4% vs last month</div></div>
+</div>
+<div id="sub-list">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Active submissions</div><div class="filter-row" style="margin:0;gap:6px"><button class="f-btn on">All</button><button class="f-btn">Submission</button><button class="f-btn">Quoting</button><button class="f-btn">Proposal</button><button class="f-btn">Bound</button></div></div>
+    <div style="display:grid;grid-template-columns:1fr 140px 100px 110px 80px;gap:10px;padding:8px 18px;font-size:11px;font-weight:500;color:var(--text3);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.04em"><span>Client</span><span>Agency</span><span>Premium</span><span>Stage</span><span>Due</span></div>
+    <div class="row" onclick="showPolicyDetail()"><div style="flex:1;min-width:0"><div class="row-name">Dem Jets, Inc</div><div class="row-sub">Gitty Taub · CYP F484806-00</div></div><div style="width:140px;font-size:12px;color:var(--text3)">P&G Brokerage</div><div class="row-amount" style="width:100px">$20,522</div><div style="width:110px"><span class="badge b-green">Invoiced</span></div><div style="font-size:12px;color:var(--text3);width:80px">3/13</div></div>
+    <div class="row" onclick="showPolicyDetail()"><div style="flex:1;min-width:0"><div class="row-name">Somerset Woods Nursing</div><div class="row-sub">Bruchy Basch</div></div><div style="width:140px;font-size:12px;color:var(--text3)">P&G Brokerage</div><div class="row-amount" style="width:100px">$9,658</div><div style="width:110px"><span class="badge b-amber">Quoting</span></div><div style="font-size:12px;color:var(--red);width:80px">Today</div></div>
+    <div class="row" onclick="showPolicyDetail()"><div style="flex:1;min-width:0"><div class="row-name">Alpine Opco LLC</div><div class="row-sub">Bryna Kurman</div></div><div style="width:140px;font-size:12px;color:var(--text3)">Bluestone</div><div class="row-amount" style="width:100px">$1,800</div><div style="width:110px"><span class="badge b-blue">Proposal</span></div><div style="font-size:12px;color:var(--text3);width:80px">Apr 28</div></div>
+    <div class="row" onclick="showPolicyDetail()"><div style="flex:1;min-width:0"><div class="row-name">Strive ABA Therapy LLC</div><div class="row-sub">Esther Yakubov</div></div><div style="width:140px;font-size:12px;color:var(--text3)">P&G Brokerage</div><div class="row-amount" style="width:100px">$1,433</div><div style="width:110px"><span class="badge b-amber">Quoting</span></div><div style="font-size:12px;color:var(--text3);width:80px">May 9</div></div>
+    <div class="row" onclick="showPolicyDetail()"><div style="flex:1;min-width:0"><div class="row-name">Hilaire Holdings LLC</div><div class="row-sub">Rivky Finkel</div></div><div style="width:140px;font-size:12px;color:var(--text3)">P&G Brokerage</div><div class="row-amount" style="width:100px">$867</div><div style="width:110px"><span class="badge b-gray">Submission</span></div><div style="font-size:12px;color:var(--text3);width:80px">Jun 1</div></div>
+  </div>
+</div>
+<div id="policy-detail" style="display:none">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;cursor:pointer;color:var(--blue-text);font-size:13px;font-weight:500" onclick="document.getElementById('sub-list').style.display='block';document.getElementById('policy-detail').style.display='none'">← Back to submissions</div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+    <div><div class="page-title" style="font-size:20px">Dem Jets, Inc</div><div class="page-sub">P&G Brokerage · Agent: Gitty Taub · Policy #CYP F484806-00 · Great American Insurance</div></div>
+    <div class="btn-row"><button class="btn">+ Log change</button><button class="btn">Send invoice</button><button class="btn-dark">Send policy</button></div>
+  </div>
+  <div class="stage-bar" style="margin:20px 0">
+    <div class="stage-step done">Submission</div><div class="stage-step done">Quoting</div><div class="stage-step done">Proposal</div><div class="stage-step done">Bound</div><div class="stage-step cur">Invoiced</div><div class="stage-step">Complete</div>
+  </div>
+  <div class="policy-grid">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Policy info</div><button class="btn">Edit</button></div>
+      <div style="padding:16px 18px"><div class="field-grid">
+        <div><div class="field-label">Premium</div><div class="field-value">$20,522</div></div>
+        <div><div class="field-label">Agency fee</div><div class="field-value">$350</div></div>
+        <div><div class="field-label">Effective date</div><div class="field-value">3/13/2026</div></div>
+        <div><div class="field-label">Expiration</div><div class="field-value">3/13/2027</div></div>
+        <div><div class="field-label">Carrier</div><div class="field-value">Great American</div></div>
+        <div><div class="field-label">State</div><div class="field-value">NY</div></div>
+        <div><div class="field-label">Surplus lines tax</div><div class="field-value">$739.99</div></div>
+        <div><div class="field-label">Stamping fee</div><div class="field-value">$35.91</div></div>
+      </div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Document checklist</div><span class="badge b-amber">2 of 4</span></div>
+      <div class="doc-row"><div class="check-box checked" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div style="font-weight:500">Signed application</div><div style="font-size:11px;color:var(--text3)">Received 3/10/2026</div></div><span class="badge b-green">Received</span></div>
+      <div class="doc-row"><div class="check-box checked" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div style="font-weight:500">Loss runs</div><div style="font-size:11px;color:var(--text3)">Received 3/10/2026</div></div><span class="badge b-green">Received</span></div>
+      <div class="doc-row"><div class="check-box" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div style="font-weight:500">Signed policy</div><div style="font-size:11px;color:var(--text3)">Awaiting client</div></div><span class="badge b-amber">Pending</span></div>
+      <div class="doc-row"><div class="check-box" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div style="font-weight:500">Invoice confirmation</div><div style="font-size:11px;color:var(--text3)">Not yet sent</div></div><span class="badge b-gray">Not started</span></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Tax filing — NY</div><span class="badge b-amber">Due May 13</span></div>
+      <div style="padding:16px 18px"><div class="field-grid">
+        <div><div class="field-label">Tax rate</div><div class="field-value">3.60%</div></div>
+        <div><div class="field-label">Stamping fee</div><div class="field-value">0.175%</div></div>
+        <div><div class="field-label">Tax amount</div><div class="field-value">$739.99</div></div>
+        <div><div class="field-label">Total due</div><div class="field-value">$775.90</div></div>
+        <div><div class="field-label">Status</div><div class="field-value"><span class="badge b-amber">Not filed</span></div></div>
+        <div><div class="field-label">Portal</div><div class="field-value" style="color:var(--blue-text)">ELANY</div></div>
+      </div>
+      <button class="btn" style="width:100%;margin-top:10px;text-align:center">Mark as filed</button></div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Policy changes</div><button class="btn">+ Add change</button></div>
+      <div style="padding:12px 18px;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><div style="font-weight:500">Adding domain names</div><span class="badge b-green">Confirmed</span></div><div style="font-size:12px;color:var(--text3)">demjetsaviation.com, demjets.net · Effective 2/15/2026</div></div>
+      <div style="padding:12px 18px;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><div style="font-weight:500">Revenue change</div><span class="badge b-amber">With carrier</span></div><div style="font-size:12px;color:var(--text3)">$4.2M → $5.1M · Requested 3/28/2026</div></div>
+      <div style="padding:12px 18px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><div style="font-weight:500">Adding facility</div><span class="badge b-blue">Requested</span></div><div style="font-size:12px;color:var(--text3)">88 Aviation Blvd, Teterboro NJ · Requested 4/20/2026</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Tasks</div><button class="btn">+ Add</button></div>
+      <div class="task-row"><div class="check-box checked" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div class="task-name done">Receive signed docs</div><div class="task-link">Completed 3/10 · Chavy</div></div><span class="badge b-green">Done</span></div>
+      <div class="task-row"><div class="check-box" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div class="task-name">Send policy to client</div><div class="task-link">Due today · Chavy</div></div><span class="badge b-red">Overdue</span></div>
+      <div class="task-row"><div class="check-box" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div class="task-name">Send invoice</div><div class="task-link">Due Apr 25 · Miri</div></div><span class="badge b-amber">Due soon</span></div>
+      <div class="task-row"><div class="check-box" onclick="toggleCheck(this)"><div class="check-inner"></div></div><div style="flex:1"><div class="task-name">Tax filing — NY</div><div class="task-link">Due May 13 · Miri</div></div><span class="badge b-amber">Due soon</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="page" id="page-tasks">
+<div class="page-header">
+  <div><div class="page-title">Tasks</div><div class="page-sub">43 open · 8 overdue · 12 due this week</div></div>
+  <button class="btn-dark">+ Add task</button>
+</div>
+<div class="metrics">
+  <div class="metric-card" style="border-left:3px solid var(--red)"><div class="metric-label">Tax filings</div><div class="metric-value">9</div><div class="metric-sub down">3 overdue</div></div>
+  <div class="metric-card" style="border-left:3px solid var(--blue)"><div class="metric-label">Documents</div><div class="metric-value">11</div><div class="metric-sub down">2 overdue</div></div>
+  <div class="metric-card" style="border-left:3px solid var(--green)"><div class="metric-label">Invoices</div><div class="metric-value">6</div><div class="metric-sub down">2 overdue</div></div>
+  <div class="metric-card" style="border-left:3px solid var(--purple)"><div class="metric-label">Follow-ups</div><div class="metric-value">10</div><div class="metric-sub">1 overdue</div></div>
+</div>
+<div class="filter-row">
+  <input class="search-input" placeholder="Search tasks...">
+  <button class="f-btn on">All</button><button class="f-btn">Miri</button><button class="f-btn">Chavy</button><button class="f-btn">Rose</button><button class="f-btn">Overdue only</button>
+</div>
+<div class="type-section">
+  <div class="type-header"><div class="type-icon" style="background:var(--red-bg);font-size:15px">📋</div><div class="type-title">Tax filings</div><span class="badge b-red">3 overdue</span><span class="badge b-gray" style="margin-left:6px">6 upcoming</span></div>
+  <div class="t-col-hdr" style="grid-template-columns:1fr 150px 110px 90px 36px"><span>Client · policy</span><span>Agency</span><span>State · rate</span><span>Due date</span><span></span></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 110px 90px 36px"><div><div class="t-name">Reliable Brokerage — NY filing</div><div class="t-sub">Policy 4/9/2026</div></div><div style="font-size:12px;color:var(--text3)">P&G Brokerage</div><div style="font-size:12px;color:var(--text3)">NY · 3.60%</div><div class="due-r">Apr 20 ↑</div><div class="avatar av-dark" style="width:26px;height:26px;font-size:10px">MG</div></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 110px 90px 36px"><div><div class="t-name">Go Forward Services — FL filing</div><div class="t-sub">Policy 4/18/2026</div></div><div style="font-size:12px;color:var(--text3)">P&G Brokerage</div><div style="font-size:12px;color:var(--text3)">FL · 5.00%</div><div class="due-r">Apr 21 ↑</div><div class="avatar av-dark" style="width:26px;height:26px;font-size:10px">MG</div></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 110px 90px 36px"><div><div class="t-name">Strive ABA Therapy — TX filing</div><div class="t-sub">Policy 5/9/2026</div></div><div style="font-size:12px;color:var(--text3)">P&G Brokerage</div><div style="font-size:12px;color:var(--text3)">TX · 4.85%</div><div class="due-r">Apr 22 ↑</div><div class="avatar av-dark" style="width:26px;height:26px;font-size:10px">MG</div></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 110px 90px 36px"><div><div class="t-name">Dem Jets — NY filing</div><div class="t-sub">CYP F484806-00</div></div><div style="font-size:12px;color:var(--text3)">P&G Brokerage</div><div style="font-size:12px;color:var(--text3)">NY · 3.60%</div><div class="due-a">May 13</div><div class="avatar av-dark" style="width:26px;height:26px;font-size:10px">MG</div></div>
+</div>
+<div class="type-section">
+  <div class="type-header"><div class="type-icon" style="background:var(--blue-bg);font-size:15px">📄</div><div class="type-title">Documents</div><span class="badge b-red">2 overdue</span><span class="badge b-gray" style="margin-left:6px">9 pending</span></div>
+  <div class="t-col-hdr" style="grid-template-columns:1fr 150px 110px 90px 36px"><span>Document · policy</span><span>Agency</span><span>Status</span><span>Due date</span><span></span></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 110px 90px 36px"><div><div class="t-name">Strive ABA — electronic signature</div><div class="t-sub">Policy 5/9/2026</div></div><div style="font-size:12px;color:var(--text3)">P&G Brokerage</div><span class="badge b-red">Not received</span><div class="due-r">Apr 21 ↑</div><div class="avatar av-green" style="width:26px;height:26px;font-size:10px">RM</div></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 110px 90px 36px"><div><div class="t-name">Bay Park Center — signed app</div><div class="t-sub">Policy 3/29/2026</div></div><div style="font-size:12px;color:var(--text3)">Bluestone</div><span class="badge b-amber">Awaiting</span><div class="due-a">Today</div><div class="avatar av-green" style="width:26px;height:26px;font-size:10px">RM</div></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 110px 90px 36px"><div><div class="t-name">Dem Jets — signed policy</div><div class="t-sub">CYP F484806-00</div></div><div style="font-size:12px;color:var(--text3)">P&G Brokerage</div><span class="badge b-amber">Awaiting</span><div class="due-a">Apr 25</div><div class="avatar av-green" style="width:26px;height:26px;font-size:10px">RM</div></div>
+</div>
+<div class="type-section">
+  <div class="type-header"><div class="type-icon" style="background:var(--green-bg);font-size:15px">💵</div><div class="type-title">Invoices</div><span class="badge b-red">2 overdue</span><span class="badge b-gray" style="margin-left:6px">4 upcoming</span></div>
+  <div class="t-col-hdr" style="grid-template-columns:1fr 150px 90px 90px 36px"><span>Client · policy</span><span>Agency</span><span>Amount</span><span>Due date</span><span></span></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 90px 90px 36px"><div><div class="t-name">Go Forward Services — invoice</div><div class="t-sub">Policy 4/18/2026</div></div><div style="font-size:12px;color:var(--text3)">P&G Brokerage</div><div style="font-weight:600;font-family:'DM Mono',monospace;font-size:13px">$1,240</div><div class="due-r">Apr 18 ↑</div><div class="avatar av-dark" style="width:26px;height:26px;font-size:10px">MG</div></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 90px 90px 36px"><div><div class="t-name">Hilaire Holdings — invoice</div><div class="t-sub">Policy 6/1/2026</div></div><div style="font-size:12px;color:var(--text3)">P&G Brokerage</div><div style="font-weight:600;font-family:'DM Mono',monospace;font-size:13px">$867</div><div class="due-r">Apr 20 ↑</div><div class="avatar av-dark" style="width:26px;height:26px;font-size:10px">MG</div></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 90px 90px 36px"><div><div class="t-name">Dem Jets — invoice</div><div class="t-sub">CYP F484806-00</div></div><div style="font-size:12px;color:var(--text3)">P&G Brokerage</div><div style="font-weight:600;font-family:'DM Mono',monospace;font-size:13px">$20,522</div><div class="due-a">Apr 25</div><div class="avatar av-dark" style="width:26px;height:26px;font-size:10px">MG</div></div>
+</div>
+<div class="type-section">
+  <div class="type-header"><div class="type-icon" style="background:var(--purple-bg);font-size:15px">📞</div><div class="type-title">Follow-ups</div><span class="badge b-red">1 overdue</span><span class="badge b-gray" style="margin-left:6px">9 upcoming</span></div>
+  <div class="t-col-hdr" style="grid-template-columns:1fr 150px 100px 90px 36px"><span>Contact · reason</span><span>Company</span><span>Last contact</span><span>Due date</span><span></span></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 100px 90px 36px"><div><div class="t-name">Yossi Feldman — no response</div><div class="t-sub">Lead outreach</div></div><div style="font-size:12px;color:var(--text3)">Feldman Insurance</div><div style="font-size:12px;color:var(--text3)">13 days ago</div><div class="due-r">Apr 10 ↑</div><div class="avatar av-dark" style="width:26px;height:26px;font-size:10px">MG</div></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 100px 90px 36px"><div><div class="t-name">Somerset Woods — quote response</div><div class="t-sub">Quote sent 4/15</div></div><div style="font-size:12px;color:var(--text3)">P&G Brokerage</div><div style="font-size:12px;color:var(--text3)">8 days ago</div><div class="due-a">Today</div><div class="avatar av-purple" style="width:26px;height:26px;font-size:10px">CB</div></div>
+  <div class="t-row" style="grid-template-columns:1fr 150px 100px 90px 36px"><div><div class="t-name">Chana Rosen — intro call</div><div class="t-sub">First contact made</div></div><div style="font-size:12px;color:var(--text3)">Rosen Risk Advisors</div><div style="font-size:12px;color:var(--text3)">5 days ago</div><div class="due-n">Apr 25</div><div class="avatar av-purple" style="width:26px;height:26px;font-size:10px">CB</div></div>
+</div>
+</div>
+
+<div class="page" id="page-reports">
+<div class="page-header">
+  <div><div class="page-title">Reports</div><div class="page-sub">Data as of April 23, 2026</div></div>
+  <div class="btn-row"><button class="btn">Export Excel</button><button class="btn">Export PDF</button><button class="btn-dark">Custom report</button></div>
+</div>
+<div class="filter-row">
+  <select style="font-size:13px;padding:7px 14px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif"><option selected>Year to date</option><option>Last 90 days</option><option>Last 30 days</option></select>
+  <select style="font-size:13px;padding:7px 14px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif"><option>All agencies</option><option>P&G Brokerage</option><option>Bluestone</option></select>
+  <select style="font-size:13px;padding:7px 14px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif"><option>All states</option><option>New York</option><option>New Jersey</option><option>Florida</option></select>
+</div>
+<div class="metrics">
+  <div class="metric-card"><div class="metric-label">Total premium YTD</div><div class="metric-value">$487k</div><div class="metric-sub up">+18% vs last year</div></div>
+  <div class="metric-card"><div class="metric-label">Commission earned</div><div class="metric-value">$38k</div><div class="metric-sub">internal only</div></div>
+  <div class="metric-card"><div class="metric-label">Policies bound</div><div class="metric-value">74</div><div class="metric-sub up">+11 vs last year</div></div>
+  <div class="metric-card"><div class="metric-label">Renewal rate</div><div class="metric-value">84%</div><div class="metric-sub up">+4% vs last year</div></div>
+</div>
+<div class="two-col" style="margin-bottom:14px">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Premium by agency</div><div class="btn-row"><button class="btn">Excel</button><button class="btn">PDF</button></div></div>
+    <div style="padding:12px 18px">
+      <div class="report-row hdr" style="grid-template-columns:1fr 60px 90px 80px"><span>Agency</span><span style="text-align:right">Policies</span><span style="text-align:right">Premium</span><span style="text-align:right">Renewal</span></div>
+      <div class="report-row" style="grid-template-columns:1fr 60px 90px 80px"><div><div style="font-weight:500">P&G Brokerage Inc</div><div class="bar-wrap"><div class="bar" style="width:100%"></div></div></div><div style="text-align:right;color:var(--text3)">42</div><div style="text-align:right;font-weight:600;font-family:'DM Mono',monospace">$312k</div><div style="text-align:right"><span class="badge b-green">88%</span></div></div>
+      <div class="report-row" style="grid-template-columns:1fr 60px 90px 80px"><div><div style="font-weight:500">Bluestone Brokerage</div><div class="bar-wrap"><div class="bar" style="width:48%"></div></div></div><div style="text-align:right;color:var(--text3)">18</div><div style="text-align:right;font-weight:600;font-family:'DM Mono',monospace">$101k</div><div style="text-align:right"><span class="badge b-green">82%</span></div></div>
+      <div class="report-row" style="grid-template-columns:1fr 60px 90px 80px"><div><div style="font-weight:500">Evergreen P&C</div><div class="bar-wrap"><div class="bar" style="width:24%"></div></div></div><div style="text-align:right;color:var(--text3)">9</div><div style="text-align:right;font-weight:600;font-family:'DM Mono',monospace">$52k</div><div style="text-align:right"><span class="badge b-amber">74%</span></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Commission report</div><div class="btn-row"><button class="btn">Excel</button><button class="btn">PDF</button></div></div>
+    <div style="padding:12px 18px">
+      <div class="report-row hdr" style="grid-template-columns:1fr 80px 90px 80px"><span>Agency</span><span style="text-align:right">Invoiced</span><span style="text-align:right">Commission</span><span style="text-align:right">Collected</span></div>
+      <div class="report-row" style="grid-template-columns:1fr 80px 90px 80px"><div style="font-weight:500">P&G Brokerage</div><div style="text-align:right;font-family:'DM Mono',monospace;font-size:12px">$340k</div><div style="text-align:right;font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">$24k</div><div style="text-align:right"><span class="badge b-green">92%</span></div></div>
+      <div class="report-row" style="grid-template-columns:1fr 80px 90px 80px"><div style="font-weight:500">Bluestone</div><div style="text-align:right;font-family:'DM Mono',monospace;font-size:12px">$112k</div><div style="text-align:right;font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">$9k</div><div style="text-align:right"><span class="badge b-amber">78%</span></div></div>
+      <div class="report-row" style="grid-template-columns:1fr 80px 90px 80px"><div style="font-weight:500">Evergreen</div><div style="text-align:right;font-family:'DM Mono',monospace;font-size:12px">$58k</div><div style="text-align:right;font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">$5k</div><div style="text-align:right"><span class="badge b-green">85%</span></div></div>
+    </div>
+  </div>
+</div>
+<div class="card" style="margin-bottom:14px">
+  <div class="card-header"><div class="card-title">Tax filings by state</div><div class="btn-row"><button class="btn">Excel</button><button class="btn">PDF</button></div></div>
+  <div style="padding:12px 18px">
+    <div class="state-row hdr"><span>State</span><span>Filing portal</span><span style="text-align:right">Policies</span><span style="text-align:right">Tax rate</span><span style="text-align:right">Status</span></div>
+    <div class="state-row"><div style="font-weight:500">New York</div><div style="font-size:12px;color:var(--text3)">ELANY</div><div style="text-align:right">28</div><div style="text-align:right;color:var(--text3)">3.60%</div><div style="text-align:right"><span class="badge b-red">3 overdue</span></div></div>
+    <div class="state-row"><div style="font-weight:500">New Jersey</div><div style="font-size:12px;color:var(--text3)">SLIP</div><div style="text-align:right">14</div><div style="text-align:right;color:var(--text3)">3.00%</div><div style="text-align:right"><span class="badge b-green">All filed</span></div></div>
+    <div class="state-row"><div style="font-weight:500">Florida</div><div style="font-size:12px;color:var(--text3)">FSLSO</div><div style="text-align:right">11</div><div style="text-align:right;color:var(--text3)">5.00%</div><div style="text-align:right"><span class="badge b-amber">2 pending</span></div></div>
+    <div class="state-row"><div style="font-weight:500">Texas</div><div style="font-size:12px;color:var(--text3)">SLTX</div><div style="text-align:right">9</div><div style="text-align:right;color:var(--text3)">4.85%</div><div style="text-align:right"><span class="badge b-red">1 overdue</span></div></div>
+    <div class="state-row"><div style="font-weight:500">California</div><div style="font-size:12px;color:var(--text3)">LASLI</div><div style="text-align:right">7</div><div style="text-align:right;color:var(--text3)">3.50%</div><div style="text-align:right"><span class="badge b-green">All filed</span></div></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">Saved reports</div><button class="btn">+ New</button></div>
+  <div style="padding:12px 18px">
+    <div class="saved-report"><div class="saved-report-name">Upcoming renewals — 60 days</div><div class="saved-report-desc">All policies expiring in next 60 days · sortable by agency and premium</div></div>
+    <div class="saved-report"><div class="saved-report-name">Tax filings due this month</div><div class="saved-report-desc">All states · overdue flagged · exportable to PDF and Excel</div></div>
+    <div class="saved-report"><div class="saved-report-name">Commission summary YTD</div><div class="saved-report-desc">Internal view · by agency · invoiced vs collected</div></div>
+    <div class="saved-report"><div class="saved-report-name">Open submissions by stage</div><div class="saved-report-desc">Full pipeline · filter by agency or carrier</div></div>
+  </div>
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+function showPage(id, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  if (id === 'submissions') {
+    document.getElementById('sub-list').style.display = 'block';
+    document.getElementById('policy-detail').style.display = 'none';
+  }
+  window.scrollTo(0,0);
+}
+function showPolicyDetail() {
+  document.getElementById('sub-list').style.display = 'none';
+  document.getElementById('policy-detail').style.display = 'block';
+}
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+}
+function selAcct(card, name, meta, badge) {
+  document.querySelectorAll('.acct-card').forEach(c => c.classList.remove('sel'));
+  card.classList.add('sel');
+  document.getElementById('acct-name').textContent = name;
+  document.getElementById('acct-meta').textContent = meta;
+  document.getElementById('acct-badge').textContent = badge;
+}
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  tab.classList.add('on');
+}
+document.querySelectorAll('.f-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const siblings = this.parentElement.querySelectorAll('.f-btn');
+    siblings.forEach(s => s.classList.remove('on'));
+    this.classList.add('on');
+  });
+});
+</script>
+</body>
+</html>
